@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ИЗ / С / ОТ — тренажёр</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>emailjs.init('jDpBz8Fu0V6bf_OLY');</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --nd: #0C1520; --nd2: #141F2E;
+    --sage: #8BA888; --sage2: #A8C4A4;
+    --terra: #C4705A; --terra2: #D8997E;
+    --warm: #EBE6DD; --fog: #B0B8A8; --mist: #8A9688;
+    --serif: 'Libre Baskerville', Georgia, serif;
+    --sans: 'Outfit', system-ui, sans-serif;
+    --bg: #F7F4EF; --card: #FFFFFF; --border: #DDD8CF;
+    --text: #1A1612; --sub: #6B6560;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 16px; line-height: 1.6; }
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 0 16px; display: flex; align-items: center;
+    height: 52px; overflow-x: auto; gap: 0; scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav button {
+    font-family: var(--sans); font-size: 12px; font-weight: 500;
+    letter-spacing: .04em; text-transform: uppercase;
+    color: var(--mist); background: none; border: none;
+    padding: 6px 11px; cursor: pointer;
+    border-bottom: 2px solid transparent; white-space: nowrap;
+    transition: color .2s, border-color .2s;
+  }
+  nav button.active { color: var(--nd); border-bottom-color: var(--terra); }
+  nav button:hover { color: var(--nd); }
+  .page { display: none; max-width: 720px; margin: 0 auto; padding: 40px 20px 80px; }
+  .page.active { display: block; }
+  h1 { font-family: var(--serif); font-size: clamp(28px,5vw,42px); font-weight: 700; line-height: 1.15; color: var(--nd); }
+  h2 { font-family: var(--serif); font-size: clamp(19px,3vw,26px); font-weight: 700; color: var(--nd); margin-bottom: 8px; }
+  p { color: var(--sub); line-height: 1.75; margin-bottom: 16px; }
+  strong { color: var(--nd); font-weight: 600; }
+  em { font-style: italic; }
+  .cover-eyebrow { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mist); margin-bottom: 20px; }
+  .cover-title span { color: var(--terra); }
+  .cover-sub { font-size: 17px; color: var(--sub); margin-bottom: 36px; }
+  .cover-rule { width: 48px; height: 2px; background: var(--terra); margin: 20px 0 36px; }
+  .start-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--nd); color: var(--warm);
+    font-family: var(--sans); font-size: 14px; font-weight: 500;
+    letter-spacing: .04em; padding: 13px 26px; border: none;
+    cursor: pointer; transition: background .2s;
+  }
+  .start-btn:hover { background: var(--nd2); }
+  .section-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--terra); border: 1px solid var(--terra2);
+    padding: 4px 10px; margin-bottom: 24px;
+  }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+  .diagram-wrap { display: flex; gap: 16px; margin: 28px 0; flex-wrap: wrap; }
+  .diagram-box { flex: 1; min-width: 150px; background: var(--card); border: 1px solid var(--border); padding: 20px 14px; text-align: center; }
+  .diagram-label { font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--terra); margin-bottom: 6px; }
+  .diagram-rule { font-size: 13px; color: var(--sub); line-height: 1.5; }
+  .diagram-example { font-size: 13px; color: var(--nd); font-weight: 500; margin-top: 10px; }
+  .pair-row { background: var(--card); border: 1px solid var(--border); padding: 14px 18px; display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .pair-key { font-family: var(--serif); font-size: 15px; color: var(--terra); font-weight: 700; min-width: 90px; }
+  .pair-val { font-size: 14px; color: var(--sub); }
+  .pair-val strong { color: var(--nd); }
+  .observe-item { background: var(--card); border: 1px solid var(--border); padding: 18px 20px; margin-bottom: 10px; display: flex; gap: 14px; }
+  .observe-num { font-size: 12px; color: var(--mist); min-width: 18px; margin-top: 3px; }
+  .observe-sent { font-size: 15px; color: var(--nd); }
+  .observe-sent .prep { color: var(--terra); font-weight: 700; }
+  .observe-hint { font-size: 12px; color: var(--mist); margin-top: 5px; }
+  .choice-item { margin-bottom: 16px; background: var(--card); border: 1px solid var(--border); padding: 18px 20px; }
+  .choice-sent { font-size: 15px; color: var(--nd); margin-bottom: 12px; line-height: 1.7; }
+  .choice-context { font-size: 12px; color: var(--mist); margin-bottom: 6px; }
+  .choice-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .choice-btn {
+    font-family: var(--sans); font-size: 14px; font-weight: 500;
+    border: 1.5px solid var(--border); background: none;
+    padding: 8px 16px; cursor: pointer; color: var(--nd); transition: all .15s;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: var(--nd); }
+  .choice-btn.correct { background: #EAF3EA; border-color: #6AAB6A; color: #2D6B2D; }
+  .choice-btn.wrong { background: #FBEAEA; border-color: #C4705A; color: #8B2E2E; }
+  .choice-btn:disabled { cursor: default; }
+  .feedback { font-size: 12px; margin-top: 8px; color: var(--mist); min-height: 16px; }
+  .feedback.ok { color: #3A7A3A; }
+  .feedback.err { color: var(--terra); }
+  .end-item { margin-bottom: 16px; background: var(--card); border: 1px solid var(--border); padding: 18px 20px; }
+  .end-sent { font-size: 15px; color: var(--nd); line-height: 1.9; }
+  .end-input {
+    font-family: var(--sans); font-size: 15px;
+    border: none; border-bottom: 2px solid var(--nd);
+    background: none; padding: 1px 4px;
+    color: var(--nd); width: 56px; text-align: center; outline: none; display: inline-block;
+  }
+  .end-input.correct { border-color: #6AAB6A; color: #2D6B2D; }
+  .end-input.wrong { border-color: var(--terra); color: var(--terra); }
+  .check-btn {
+    font-family: var(--sans); font-size: 13px; font-weight: 500;
+    background: var(--nd); color: var(--warm);
+    border: none; padding: 10px 22px; cursor: pointer; margin-top: 20px; transition: background .2s;
+  }
+  .check-btn:hover { background: var(--nd2); }
+  .long-item { margin-bottom: 14px; background: var(--card); border: 1px solid var(--border); padding: 16px 20px; }
+  .long-num { font-size: 11px; color: var(--mist); margin-bottom: 4px; }
+  .long-sent { font-size: 15px; color: var(--nd); line-height: 1.9; }
+  .long-input {
+    font-family: var(--sans); font-size: 15px;
+    border: none; border-bottom: 2px solid var(--nd);
+    background: none; padding: 1px 4px;
+    color: var(--nd); min-width: 130px; max-width: 240px;
+    text-align: left; outline: none; display: inline-block;
+  }
+  .long-input.correct { border-color: #6AAB6A; color: #2D6B2D; }
+  .long-input.wrong { border-color: var(--terra); color: var(--terra); }
+  .score-line { font-family: var(--serif); font-size: 14px; color: var(--terra); margin-top: 16px; display: none; }
+  .flash-progress { font-size: 12px; color: var(--mist); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 16px; }
+  .flash-card {
+    background: var(--card); border: 1px solid var(--border);
+    padding: 32px 26px; min-height: 200px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .flash-context { font-size: 11px; color: var(--mist); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 12px; }
+  .flash-situation { font-family: var(--serif); font-size: 19px; color: var(--nd); line-height: 1.5; margin-bottom: 14px; }
+  .flash-task { font-size: 13px; color: var(--terra); font-weight: 500; margin-bottom: 20px; }
+  .flash-answer { background: var(--bg); border: 1px solid var(--border); padding: 14px 18px; margin-top: 14px; display: none; }
+  .flash-answer-label { font-size: 11px; color: var(--mist); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+  .flash-answer-text { font-size: 16px; color: var(--nd); font-weight: 600; }
+  .flash-answer-why { font-size: 12px; color: var(--sub); margin-top: 4px; }
+  .flash-btns { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .flash-reveal-btn {
+    font-family: var(--sans); font-size: 13px; font-weight: 500;
+    background: var(--nd); color: var(--warm);
+    border: none; padding: 10px 20px; cursor: pointer; transition: background .2s;
+  }
+  .flash-reveal-btn:hover { background: var(--nd2); }
+  .flash-nav-btn {
+    font-family: var(--sans); font-size: 13px;
+    background: none; color: var(--mist);
+    border: 1px solid var(--border); padding: 10px 18px; cursor: pointer;
+  }
+  .flash-nav-btn:hover { color: var(--nd); border-color: var(--nd); }
+  .flash-self { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .self-btn {
+    font-family: var(--sans); font-size: 12px;
+    border: 1.5px solid var(--border); background: none;
+    padding: 7px 14px; cursor: pointer; color: var(--nd); transition: all .15s;
+  }
+  .self-btn.good { background: #EAF3EA; border-color: #6AAB6A; color: #2D6B2D; }
+  .self-btn.bad { background: #FBEAEA; border-color: var(--terra); color: #8B2E2E; }
+  .record-section { margin-top: 32px; background: var(--card); border: 1px solid var(--border); padding: 24px 22px; }
+  .record-label { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--mist); margin-bottom: 14px; }
+  .record-btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .rec-btn { font-family: var(--sans); font-size: 13px; font-weight: 500; border: none; padding: 10px 20px; cursor: pointer; transition: all .2s; }
+  .rec-btn.start { background: var(--terra); color: #fff; }
+  .rec-btn.start:hover { background: #b05c48; }
+  .rec-btn.stop { background: var(--nd); color: var(--warm); display: none; }
+  .rec-btn.send { background: var(--sage); color: var(--nd); display: none; }
+  .rec-btn.send:hover { background: var(--sage2); }
+  .rec-status { font-size: 13px; color: var(--sub); }
+  .rec-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--terra); margin-right: 6px; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+  audio { display: block; margin-top: 12px; width: 100%; }
+  .key-section { margin-bottom: 28px; }
+  .key-list { list-style: none; }
+  .key-list li { padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .key-num { color: var(--mist); min-width: 22px; font-size: 12px; margin-top: 1px; }
+  .key-ans { color: var(--terra); font-weight: 700; }
+  .key-why { color: var(--sub); font-size: 12px; }
+  @media (max-width: 480px) { .diagram-wrap { flex-direction: column; } }
+</style>
+</head>
+<body>
+
+<nav id="main-nav">
+  <button class="active" onclick="showPage('cover')">Старт</button>
+  <button onclick="showPage('rule')">Правило</button>
+  <button onclick="showPage('observe')">Наблюдение</button>
+  <button onclick="showPage('ex1')">Упр. 1</button>
+  <button onclick="showPage('ex2')">Упр. 2</button>
+  <button onclick="showPage('ex3')">Упр. 3</button>
+  <button onclick="showPage('ex4')">Упр. 4</button>
+  <button onclick="showPage('ex5')">Упр. 5</button>
+  <button onclick="showPage('ex6')">Упр. 6</button>
+  <button onclick="showPage('ex7')">Упр. 7</button>
+  <button onclick="showPage('ex8')">Упр. 8</button>
+  <button onclick="showPage('keys')">Ответы</button>
+</nav>
+
+<!-- COVER -->
+<div class="page active" id="page-cover">
+  <div style="padding-top:16px;">
+    <div class="cover-eyebrow">Тренажёр · Предлоги движения</div>
+    <h1 class="cover-title">ИЗ, С<br><span>или</span> ОТ?</h1>
+    <div class="cover-rule"></div>
+    <p class="cover-sub">Три предлога. Одно движение. Разный смысл.<br>Работаем с футбольной лексикой.</p>
+    <button class="start-btn" onclick="showPage('rule');window.scrollTo(0,0)">Начать →</button>
+  </div>
+</div>
+
+<!-- RULE -->
+<div class="page" id="page-rule">
+  <div class="section-tag">Правило</div>
+  <h2>Откуда ты пришёл?</h2>
+  <p>Все три предлога отвечают на вопрос <strong>ОТКУДА?</strong> Падеж — родительный.</p>
+  <p>Разница — <strong>где ты был раньше</strong>.</p>
+  <div class="diagram-wrap">
+    <div class="diagram-box">
+      <div style="margin-bottom:14px;"><svg width="72" height="72" viewBox="0 0 72 72" fill="none"><rect x="8" y="16" width="40" height="40" rx="2" stroke="#0C1520" stroke-width="1.5" fill="#EBE6DD"/><text x="18" y="42" font-size="16">🏠</text><line x1="48" y1="36" x2="66" y2="36" stroke="#C4705A" stroke-width="2"/><polyline points="60,30 66,36 60,42" stroke="#C4705A" stroke-width="2" fill="none"/></svg></div>
+      <div class="diagram-label">ИЗ</div>
+      <div class="diagram-rule">Ты был <strong>внутри</strong>.<br>Вышел изнутри.</div>
+      <div class="diagram-example">из раздевалки<br>из офиса<br>из штрафной зоны</div>
+    </div>
+    <div class="diagram-box">
+      <div style="margin-bottom:14px;"><svg width="72" height="72" viewBox="0 0 72 72" fill="none"><rect x="6" y="42" width="48" height="6" rx="1" fill="#EBE6DD" stroke="#0C1520" stroke-width="1.5"/><circle cx="28" cy="33" r="6" fill="none" stroke="#0C1520" stroke-width="1.5"/><line x1="54" y1="42" x2="68" y2="42" stroke="#C4705A" stroke-width="2"/><polyline points="62,36 68,42 62,48" stroke="#C4705A" stroke-width="2" fill="none"/></svg></div>
+      <div class="diagram-label">С</div>
+      <div class="diagram-rule">Ты был <strong>на поверхности</strong> или на мероприятии.</div>
+      <div class="diagram-example">с поля<br>со стадиона<br>с тренировки</div>
+    </div>
+    <div class="diagram-box">
+      <div style="margin-bottom:14px;"><svg width="72" height="72" viewBox="0 0 72 72" fill="none"><circle cx="18" cy="36" r="8" fill="#EBE6DD" stroke="#0C1520" stroke-width="1.5"/><line x1="26" y1="36" x2="66" y2="36" stroke="#C4705A" stroke-width="2" stroke-dasharray="4 3"/><polyline points="60,30 66,36 60,42" stroke="#C4705A" stroke-width="2" fill="none"/></svg></div>
+      <div class="diagram-label">ОТ</div>
+      <div class="diagram-rule">Ты был <strong>рядом</strong>, около точки.</div>
+      <div class="diagram-example">от ворот<br>от тренера<br>от штрафной линии</div>
+    </div>
+  </div>
+  <hr class="divider">
+  <h2 style="margin-bottom:14px;">Запомни пары</h2>
+  <div style="margin-bottom:28px;">
+    <div class="pair-row"><div class="pair-key">В → ИЗ</div><div class="pair-val">в раздевалку → <strong>из раздевалки</strong></div></div>
+    <div class="pair-row"><div class="pair-key">НА → С</div><div class="pair-val">на поле → <strong>с поля</strong></div></div>
+    <div class="pair-row"><div class="pair-key">К → ОТ</div><div class="pair-val">к воротам → <strong>от ворот</strong></div></div>
+    <div class="pair-row"><div class="pair-key">ДО → ОТ</div><div class="pair-val">от угловой <strong>до</strong> ворот — расстояние между двумя точками</div></div>
+  </div>
+  <button class="start-btn" onclick="showPage('observe');window.scrollTo(0,0)">Дальше →</button>
+</div>
+
+<!-- OBSERVE -->
+<div class="page" id="page-observe">
+  <div class="section-tag">Наблюдение</div>
+  <h2>Читай и думай</h2>
+  <p>Не нужно ничего писать. Смотри на выделенный предлог. Думай: <em>почему именно этот?</em></p>
+  <hr class="divider" style="margin:20px 0;">
+  <div class="observe-item"><span class="observe-num">1</span><div><div class="observe-sent">Игрок вышел <span class="prep">из</span> раздевалки.</div><div class="observe-hint">раздевалка = помещение, внутри → ИЗ</div></div></div>
+  <div class="observe-item"><span class="observe-num">2</span><div><div class="observe-sent">Игрок ушёл <span class="prep">с</span> поля.</div><div class="observe-hint">поле = открытое пространство → С</div></div></div>
+  <div class="observe-item"><span class="observe-num">3</span><div><div class="observe-sent">Игрок отошёл <span class="prep">от</span> ворот.</div><div class="observe-hint">ворота = точка в пространстве, рядом → ОТ</div></div></div>
+  <div class="observe-item"><span class="observe-num">4</span><div><div class="observe-sent">Тренер пришёл <span class="prep">с</span> тренировки.</div><div class="observe-hint">тренировка = мероприятие → С</div></div></div>
+  <div class="observe-item"><span class="observe-num">5</span><div><div class="observe-sent">Мяч прилетел <span class="prep">от</span> штрафной линии.</div><div class="observe-hint">штрафная линия = точка → ОТ (но: из штрафной зоны — зона закрытая)</div></div></div>
+  <div class="observe-item"><span class="observe-num">6</span><div><div class="observe-sent">Игрок выпил воду <span class="prep">из</span> бутылки.</div><div class="observe-hint">бутылка = контейнер, закрытый → ИЗ</div></div></div>
+  <div class="observe-item"><span class="observe-num">7</span><div><div class="observe-sent">Дети пришли <span class="prep">со</span> школы.</div><div class="observe-hint">школа как мероприятие → С (со перед «сш»)</div></div></div>
+  <div class="observe-item"><span class="observe-num">8</span><div><div class="observe-sent">Пришло сообщение <span class="prep">от</span> главного тренера.</div><div class="observe-hint">тренер = человек → ОТ</div></div></div>
+  <hr class="divider">
+  <button class="start-btn" onclick="showPage('ex1');window.scrollTo(0,0)">К упражнениям →</button>
+</div>
+
+<!-- EX 1 -->
+<div class="page" id="page-ex1">
+  <div class="section-tag">Упражнение 1</div>
+  <h2>Выбери предлог</h2>
+  <p style="margin-bottom:22px;">Нажми на правильный вариант.</p>
+  <div id="ex1-container"></div>
+  <div style="margin-top:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+    <div class="score-line" id="ex1-score"></div>
+    <button class="start-btn" onclick="showPage('ex2');window.scrollTo(0,0)" id="ex1-next" style="display:none;">Упр. 2 →</button>
+  </div>
+</div>
+
+<!-- EX 2 -->
+<div class="page" id="page-ex2">
+  <div class="section-tag">Упражнение 2</div>
+  <h2>Вставь предлог</h2>
+  <p style="margin-bottom:22px;">Напиши ИЗ, С или ОТ. Потом нажми «Проверить».</p>
+  <div id="ex2-container"></div>
+  <button class="check-btn" id="ex2-check">Проверить</button>
+  <div class="score-line" id="ex2-score"></div>
+  <div style="margin-top:20px;"><button class="start-btn" onclick="showPage('ex3');window.scrollTo(0,0)" id="ex2-next" style="display:none;">Упр. 3 →</button></div>
+</div>
+
+<!-- EX 3 -->
+<div class="page" id="page-ex3">
+  <div class="section-tag">Упражнение 3</div>
+  <h2>Предлог + существительное</h2>
+  <p style="margin-bottom:22px;">Напиши предлог и правильную форму. Например: <em>с поля</em>, <em>из раздевалки</em>.</p>
+  <div id="ex3-container"></div>
+  <button class="check-btn" id="ex3-check">Проверить</button>
+  <div class="score-line" id="ex3-score"></div>
+  <div style="margin-top:20px;"><button class="start-btn" onclick="showPage('ex4');window.scrollTo(0,0)" id="ex3-next" style="display:none;">Упр. 4 →</button></div>
+</div>
+
+<!-- EX 4 -->
+<div class="page" id="page-ex4">
+  <div class="section-tag">Упражнение 4</div>
+  <h2>Составь предложение</h2>
+  <p style="margin-bottom:22px;">Нажимай на слова в правильном порядке. Нажми на слово в предложении, чтобы убрать его.</p>
+  <div id="ex4-container"></div>
+  <div style="margin-top:20px;"><button class="start-btn" onclick="showPage('ex5');window.scrollTo(0,0)">Упр. 5 →</button></div>
+</div>
+
+<!-- EX 5 -->
+<div class="page" id="page-ex5">
+  <div class="section-tag">Упражнение 5</div>
+  <h2>Местоимения</h2>
+  <p style="margin-bottom:22px;">Читай ситуацию. Выбери правильный предлог.</p>
+  <div id="ex5-container"></div>
+  <div style="margin-top:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+    <div class="score-line" id="ex5-score"></div>
+    <button class="start-btn" onclick="showPage('ex6');window.scrollTo(0,0)" id="ex5-next" style="display:none;">Упр. 6 →</button>
+  </div>
+</div>
+
+<!-- EX 6 -->
+<div class="page" id="page-ex6">
+  <div class="section-tag">Упражнение 6</div>
+  <h2>Окончания прилагательных</h2>
+  <p style="margin-bottom:6px;">Предлог уже написан. Допиши только окончание прилагательного.</p>
+  <p style="margin-bottom:22px; font-size:13px; color:var(--mist);">Родительный падеж: <strong style="color:var(--nd)">-ого / -его</strong> (м/ср) · <strong style="color:var(--nd)">-ой / -ей</strong> (ж)</p>
+  <div id="ex6-container"></div>
+  <button class="check-btn" id="ex6-check">Проверить</button>
+  <div class="score-line" id="ex6-score"></div>
+  <div style="margin-top:20px;"><button class="start-btn" onclick="showPage('ex7');window.scrollTo(0,0)" id="ex6-next" style="display:none;">Упр. 7 →</button></div>
+</div>
+
+<!-- EX 7 -->
+<div class="page" id="page-ex7">
+  <div class="section-tag">Упражнение 7</div>
+  <h2>Всё вместе</h2>
+  <p style="margin-bottom:6px;">20 предложений. Существительные, прилагательные, местоимения.</p>
+  <p style="margin-bottom:22px; font-size:13px; color:var(--mist);">Напиши полную форму в скобках: предлог + слово в правильном падеже.</p>
+  <div id="ex7-container"></div>
+  <button class="check-btn" id="ex7-check">Проверить</button>
+  <div class="score-line" id="ex7-score"></div>
+  <div style="margin-top:20px;"><button class="start-btn" onclick="showPage('ex8');window.scrollTo(0,0)" id="ex7-next" style="display:none;">Упр. 8 →</button></div>
+</div>
+
+<!-- EX 8 -->
+<div class="page" id="page-ex8">
+  <div class="section-tag">Упражнение 8</div>
+  <h2>Говори</h2>
+  <p style="margin-bottom:24px;">Читай ситуацию. Нажми «Показать ответ» — скажи вслух. Потом оцени себя.</p>
+  <div class="flash-progress" id="flash-progress">Карточка 1 / 12</div>
+  <div class="flash-card" id="flash-card">
+    <div>
+      <div class="flash-context" id="flash-context"></div>
+      <div class="flash-situation" id="flash-situation"></div>
+      <div class="flash-task" id="flash-task"></div>
+    </div>
+    <div>
+      <div class="flash-btns">
+        <button class="flash-reveal-btn" id="flash-reveal-btn" onclick="revealFlash()">Показать ответ</button>
+        <button class="flash-nav-btn" onclick="nextFlash()">Следующая →</button>
+      </div>
+      <div class="flash-answer" id="flash-answer">
+        <div class="flash-answer-label">Образец ответа</div>
+        <div class="flash-answer-text" id="flash-answer-text"></div>
+        <div class="flash-answer-why" id="flash-answer-why"></div>
+      </div>
+      <div class="flash-self" id="flash-self" style="display:none;">
+        <button class="self-btn good" onclick="markFlash(true)">✓ Правильно</button>
+        <button class="self-btn bad" onclick="markFlash(false)">✗ Ошибка</button>
+      </div>
+    </div>
+  </div>
+  <div id="flash-done" style="display:none;text-align:center;padding:40px 20px;">
+    <div style="font-family:var(--serif);font-size:22px;color:var(--nd);margin-bottom:8px;" id="flash-result"></div>
+    <p>Отличная работа. Запиши голос и отправь учителю.</p>
+    <button class="start-btn" style="margin-top:16px;" onclick="resetFlash()">Начать снова</button>
+  </div>
+  <div class="record-section">
+    <div class="record-label">Запись голоса</div>
+    <p style="font-size:13px;margin-bottom:16px;">Пройди карточки ещё раз — говори вслух. Запиши и отправь учителю.</p>
+    <div class="record-btns">
+      <button class="rec-btn start" id="rec-start" onclick="startRec()">● Записать</button>
+      <button class="rec-btn stop" id="rec-stop" onclick="stopRec()">■ Стоп</button>
+      <button class="rec-btn send" id="rec-send" onclick="sendRec()">✉ Отправить учителю</button>
+    </div>
+    <div class="rec-status" id="rec-status"></div>
+    <audio id="rec-playback" controls style="display:none;margin-top:12px;"></audio>
+  </div>
+</div>
+
+<!-- KEYS -->
+<div class="page" id="page-keys">
+  <div class="section-tag">Ответы</div>
+  <h2 style="margin-bottom:4px;">Ключи</h2>
+  <p style="margin-bottom:28px;">Не подглядывай раньше времени.</p>
+  <div class="key-section"><h2>Упр. 1</h2><ul class="key-list" id="key1-list"></ul></div>
+  <hr class="divider">
+  <div class="key-section"><h2>Упр. 2</h2><ul class="key-list" id="key2-list"></ul></div>
+  <hr class="divider">
+  <div class="key-section"><h2>Упр. 3</h2><ul class="key-list" id="key3-list"></ul></div>
+  <hr class="divider">
+  <div class="key-section"><h2>Упр. 4</h2><ul class="key-list" id="key4-list"></ul></div>
+  <hr class="divider">
+  <div class="key-section"><h2>Упр. 5 — Местоимения</h2><ul class="key-list" id="key5-list"></ul></div>
+  <hr class="divider">
+  <div class="key-section"><h2>Упр. 6 — Окончания</h2><ul class="key-list" id="key6-list"></ul></div>
+  <hr class="divider">
+  <div class="key-section"><h2>Упр. 7 — Всё вместе</h2><ul class="key-list" id="key7-list"></ul></div>
+</div>
+
+<script>
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const pages=['cover','rule','observe','ex1','ex2','ex3','ex4','ex5','ex6','ex7','ex8','keys'];
+  const idx=pages.indexOf(id);
+  if(idx>=0) document.querySelectorAll('nav button')[idx].classList.add('active');
+}
+
+// ══ DATA ══════════════════════════════════════
+
+const ex1Data = [
+  { sent:"Игрок вышел ___ раздевалки", blank:"из", options:["из","с","от"], why:"раздевалка = помещение → ИЗ" },
+  { sent:"Команда ушла ___ поля", blank:"с", options:["из","с","от"], why:"поле = открытое пространство → С" },
+  { sent:"Тренер отошёл ___ ворот", blank:"от", options:["из","с","от"], why:"ворота = точка → ОТ" },
+  { sent:"Мы приехали ___ стадиона", blank:"со", options:["из","со","от"], why:"стадион = открытое место → С (со)" },
+  { sent:"Мяч летит ___ угловой", blank:"от", options:["из","с","от"], why:"угловая = точка на поле → ОТ" },
+  { sent:"Дети вернулись ___ школы", blank:"из", options:["из","с","от"], why:"школа = здание, внутри → ИЗ" },
+  { sent:"Игрок пришёл ___ тренировки", blank:"с", options:["из","с","от"], why:"тренировка = мероприятие → С" },
+  { sent:"Кошку привезли ___ клиники", blank:"из", options:["из","с","от"], why:"клиника = помещение → ИЗ" },
+  { sent:"Игрок бежит ___ центра поля", blank:"от", options:["из","с","от"], why:"центр поля = точка → ОТ" },
+  { sent:"Команда уехала ___ базы", blank:"с", options:["из","с","от"], why:"база = открытая территория → С" },
+];
+
+const ex2Data = [
+  // 1: из штрафной зоны мяч полетел на середину поля
+  { before:"", after:"штрафной зоны мяч полетел на середину поля", answer:"из", why:"штрафная зона = закрытое пространство → ИЗ" },
+  { before:"Мы приехали", after:"базы", answer:"с", why:"база = открытая территория → С" },
+  { before:"Тренер вышел", after:"офиса", answer:"из", why:"офис = помещение → ИЗ" },
+  { before:"Я пришёл", after:"тренировки", answer:"с", why:"тренировка = мероприятие → С" },
+  { before:"Игрок выпил воду", after:"бутылки", answer:"из", why:"бутылка = контейнер → ИЗ" },
+  { before:"Я вернулся", after:"моря", answer:"с", why:"море = открытое пространство → С" },
+  { before:"Пришло сообщение", after:"тренера", answer:"от", why:"тренер = человек → ОТ" },
+  { before:"Мяч прилетел", after:"штрафной линии", answer:"от", why:"штрафная линия = точка → ОТ" },
+];
+
+const ex3Data = [
+  { prompt:"поле (он ушёл)", answer:"с поля", why:"НА поле → С поля" },
+  { prompt:"раздевалка (он вышел)", answer:"из раздевалки", why:"В раздевалку → ИЗ раздевалки" },
+  { prompt:"угловая (мяч летит)", answer:"от угловой", why:"К угловой → ОТ угловой" },
+  { prompt:"стадион (команда приехала)", answer:"со стадиона", why:"НА стадион → СО стадиона" },
+  { prompt:"тренировка (тренер пришёл)", answer:"с тренировки", why:"НА тренировку → С тренировки" },
+  { prompt:"ворота (игрок отошёл)", answer:"от ворот", why:"К воротам → ОТ ворот" },
+  { prompt:"база (команда уехала)", answer:"с базы", why:"НА базу → С базы" },
+  { prompt:"сумка (достать телефон)", answer:"из сумки", why:"В сумку → ИЗ сумки" },
+];
+
+const ex4Data = [
+  { words:["Игрок","вышел","из","своей","раздевалки"], answer:["Игрок","вышел","из","своей","раздевалки"], hint:"своей раздевалки — притяж. местоим. + сущ." },
+  { words:["Он","принёс","мяч","от","углового","флага"], answer:["Он","принёс","мяч","от","углового","флага"], hint:"углового флага — прилаг. + сущ." },
+  { words:["Наш","тренер","пришёл","с","большой","тренировки"], answer:["Наш","тренер","пришёл","с","большой","тренировки"], hint:"наш — местоим., большой — прилаг." },
+  { words:["Мяч","прилетел","от","левого","полузащитника"], answer:["Мяч","прилетел","от","левого","полузащитника"], hint:"левого полузащитника — прилаг. + сущ." },
+  { words:["Я","выпил","воду","из","холодной","бутылки"], answer:["Я","выпил","воду","из","холодной","бутылки"], hint:"холодной бутылки — прилаг. + сущ." },
+  { words:["Дети","вернулись","из","новой","школы"], answer:["Дети","вернулись","из","новой","школы"], hint:"новой школы — прилаг. + сущ." },
+];
+
+const ex5Data = [
+  { context:"Это нападающий команды. Мяч прилетел к левому защитнику.", sent:"Мяч прилетел ___ него к левому защитнику", blank:"от", options:["из","с","от"], why:"него = нападающий, человек/точка → ОТ" },
+  { context:"Это группа игроков. Тренер позвал их к себе.", sent:"Он ушёл ___ них к тренеру", blank:"от", options:["из","с","от"], why:"них = игроки, рядом → ОТ" },
+  { context:"Это ассистент тренера. Он передал тактику капитану.", sent:"Тактика пришла ___ неё капитану", blank:"от", options:["из","с","от"], why:"неё = ассистент, человек → ОТ" },
+  { context:"Это раздевалка. Игроки вышли на поле.", sent:"Они вышли ___ неё на поле", blank:"из", options:["из","с","от"], why:"неё = раздевалка, помещение → ИЗ" },
+  { context:"Это тренировка. Она закончилась.", sent:"Команда ушла ___ неё домой", blank:"с", options:["из","с","от"], why:"неё = тренировка, мероприятие → С" },
+  { context:"Это стадион. Игра закончилась.", sent:"Болельщики уехали ___ него", blank:"с", options:["из","с","от"], why:"него = стадион, открытое место → С" },
+  { context:"Защитник стоит рядом с тобой. Ты отошёл.", sent:"Я отошёл ___ меня... нет: он отошёл ___ меня", blank:"от", options:["из","с","от"], why:"меня = я, человек → ОТ" },
+  { context:"Это главный тренер. Пришло письмо.", sent:"Письмо пришло ___ него в клуб", blank:"от", options:["из","с","от"], why:"него = тренер, человек → ОТ" },
+  { context:"Это термос. Игрок взял горячий чай.", sent:"Игрок выпил чай ___ него", blank:"из", options:["из","с","от"], why:"него = термос, контейнер → ИЗ" },
+  { context:"Это группа тренеров. Капитан ушёл после разговора.", sent:"Капитан ушёл ___ них на поле", blank:"от", options:["из","с","от"], why:"них = тренеры, люди → ОТ" },
+];
+
+// EX 6: adjective endings, predefined sentences
+// suffix = what student types; root = shown text before input; after = shown text after input
+const ex6Data = [
+  { before:"Мяч летит из углов", root:"углов", suffix:"ого", full:"углового", noun:"сектора", prep:"из", fullAnswer:"из углового сектора", why:"угловой сектор (м) → углового (-ого)" },
+  { before:"Команда ушла с бокова", root:"бокова", suffix:"ой", full:"боковой", noun:"площадки (бровки) и вышла на поле", prep:"с", fullAnswer:"с боковой площадки", why:"боковая площадка (ж) → боковой (-ой)" },
+  { before:"Тренер пришёл с важн", root:"важн", suffix:"ого", full:"важного", noun:"собрания", prep:"с", fullAnswer:"с важного собрания", why:"важное собрание (ср) → важного (-ого)" },
+  { before:"Мяч летит от наш", root:"наш", suffix:"их", full:"наших", noun:"ворот на территорию соперника", prep:"от", fullAnswer:"от наших ворот", why:"наши ворота (мн) → наших (-их)" },
+  { before:"Команда уехала с гостев", root:"гостев", suffix:"ого", full:"гостевого", noun:"матча с победой", prep:"с", fullAnswer:"с гостевого матча", why:"гостевой матч (м) → гостевого (-ого)" },
+  { before:"С финальн", root:"финальн", suffix:"ой", full:"финальной", noun:"игры два игрока ушли с жёлтыми карточками", prep:"с", fullAnswer:"с финальной игры", why:"финальная игра (ж) → финальной (-ой)" },
+  { before:"Мяч полетел от стартов", root:"стартов", suffix:"ой", full:"стартовой", noun:"линии к нашим воротам", prep:"от", fullAnswer:"от стартовой линии", why:"стартовая линия (ж) → стартовой (-ой)" },
+  { before:"Игрок вышел из запасн", root:"запасн", suffix:"ого", full:"запасного", noun:"выхода", prep:"из", fullAnswer:"из запасного выхода", why:"запасной выход (м) → запасного (-ого)" },
+  { before:"Он бежит от центральн", root:"центральн", suffix:"ого", full:"центрального", noun:"круга к воротам", prep:"от", fullAnswer:"от центрального круга", why:"центральный круг (м) → центрального (-ого)" },
+  { before:"Игрок пришёл с домашн", root:"домашн", suffix:"его", full:"домашнего", noun:"матча уставший", prep:"с", fullAnswer:"с домашнего матча", why:"домашний матч (м, мягкая основа) → домашнего (-его)" },
+];
+
+// EX 7: 20 sentences, full answer
+const ex7Data = [
+  { hint:"угловая", before:"Игрок ушёл", after:"на скамейку запасных", answer:"с угловой", why:"С угловой — линия как открытая зона (-ой)" },
+  { hint:"штрафная зона", before:"Мяч вылетел", after:"в сторону ворот", answer:"из штрафной зоны", why:"ИЗ — зона = закрытое пространство" },
+  { hint:"центральный круг", before:"Он отошёл", after:"и встал в центре", answer:"от центрального круга", why:"ОТ — точка на поле (-ого)" },
+  { hint:"важное собрание", before:"Тренер пришёл", after:"домой", answer:"с важного собрания", why:"С — мероприятие (-ого)" },
+  { hint:"гостевой стадион", before:"Команда уехала", after:"с победой", answer:"с гостевого стадиона", why:"С — открытое место (-ого)" },
+  { hint:"боковая линия", before:"Мяч летит", after:"прямо к воротам соперника", answer:"от боковой линии", why:"ОТ — линия как точка (-ой)" },
+  { hint:"он (друг)", before:"Он был у друга в гостях.", after:"домой", answer:"От него", why:"ОТ + него (человек)" },
+  { hint:"запасная бутылка", before:"Игрок выпил воду", after:"во время перерыва", answer:"из запасной бутылки", why:"ИЗ — контейнер (-ой)" },
+  { hint:"домашний стадион", before:"Команда приехала", after:"в отель", answer:"с домашнего стадиона", why:"С — открытое место (-его)" },
+  { hint:"финальная игра", before:"Команда уехала", after:"радостная", answer:"с финальной игры", why:"С — мероприятие (-ой)" },
+  { hint:"главный тренер", before:"Письмо пришло", after:"в клуб", answer:"от главного тренера", why:"ОТ — человек (-ого)" },
+  { hint:"они (игроки)", before:"Мяч прилетел", after:"к нашему вратарю", answer:"от них", why:"ОТ + них (игроки)" },
+  { hint:"запасной выход", before:"Он вышел", after:"и побежал к полю", answer:"из запасного выхода", why:"ИЗ — помещение (-ого)" },
+  { hint:"стартовая линия", before:"Игрок бежит", after:"к воротам", answer:"от стартовой линии", why:"ОТ — линия как точка (-ой)" },
+  { hint:"он (тренер)", before:"Капитан ушёл", after:"и поговорил с командой", answer:"от него", why:"ОТ + него (тренер)" },
+  { hint:"центральный стадион", before:"Зенит приехал", after:"в Москву", answer:"с центрального стадиона", why:"С — открытое место (-ого)" },
+  { hint:"она (библиотека)", before:"Он был в библиотеке.", after:"и пошёл гулять по центру города", answer:"Он вышел из неё", why:"ИЗ + неё (библиотека = помещение)" },
+  { hint:"боковой игрок", before:"Мяч прилетел", after:"прямо в штрафную", answer:"от бокового игрока", why:"ОТ — человек (-ого)" },
+  { hint:"своя раздевалка", before:"Игрок вышел", after:"и побежал на поле", answer:"из своей раздевалки", why:"ИЗ — помещение (-ой)" },
+  { hint:"ворота", before:"Вратарь отошёл", after:"чтобы посмотреть на игру", answer:"от ворот", why:"ОТ — ворота = точка" },
+];
+
+// EX 8 FLASH CARDS
+const flashData = [
+  { context:"На поле", situation:"Тренировка закончилась. Команда уходит.", task:"Откуда ушла команда?", answer:"Команда ушла с поля.", why:"НА поле → С поля" },
+  { context:"В раздевалке", situation:"Игрок был в раздевалке. Он вышел на поле.", task:"Откуда он вышел?", answer:"Он вышел из раздевалки.", why:"В раздевалке → ИЗ раздевалки" },
+  { context:"У ворот", situation:"Вратарь стоял у ворот. Потом он отошёл.", task:"Откуда он отошёл?", answer:"Он отошёл от ворот.", why:"У ворот = рядом → ОТ ворот" },
+  { context:"На стадионе", situation:"Игра закончилась. Команда Зенит уехала домой.", task:"Откуда уехала команда?", answer:"Команда уехала со стадиона.", why:"НА стадион → СО стадиона" },
+  { context:"Угловая", situation:"Мяч был у угловой линии. Игрок ударил.", task:"Откуда летит мяч?", answer:"Мяч летит от угловой.", why:"Угловая = точка → ОТ угловой" },
+  { context:"На базе", situation:"Зенит тренировался на базе. Потом команда уехала.", task:"Откуда уехала команда?", answer:"Команда уехала с базы.", why:"НА базу → С базы" },
+  { context:"Главный тренер", situation:"Главный тренер написал письмо в клуб.", task:"От кого пришло письмо?", answer:"Письмо пришло от главного тренера.", why:"Человек → ОТ + главного тренера (-ого)" },
+  { context:"Штрафная зона", situation:"Мяч был в штрафной зоне. Защитник выбил его.", task:"Откуда вылетел мяч?", answer:"Мяч вылетел из штрафной зоны.", why:"ИЗ — зона = закрытое пространство" },
+  { context:"Финальная игра", situation:"Финальная игра закончилась. Два игрока ушли с жёлтыми карточками.", task:"Откуда ушли игроки?", answer:"Игроки ушли с финальной игры.", why:"НА игру → С финальной игры (-ой)" },
+  { context:"На поле. Пас.", situation:"Посмотри: нападающий ударил. Мяч летит к левому защитнику. Это его пас.", task:"Откуда прилетел мяч к левому защитнику?", answer:"Мяч прилетел от нападающего к левому защитнику.", why:"Нападающий = человек → ОТ нападающего" },
+  { context:"Домашний стадион", situation:"Зенит сыграл дома. Игра закончилась. Команда уехала в Москву.", task:"Откуда уехала команда и куда?", answer:"Команда уехала с домашнего стадиона в Москву.", why:"С + домашнего стадиона (м, -его)" },
+  { context:"Свободная карточка", situation:"Следующий урок скоро. Подумай: откуда ты придёшь на него?", task:"Скажи три предложения: с работы, из дома или от кого-то?", answer:"Например: Я приду с тренировки. / Я выйду из дома. / Я приду от друга.", why:"С — мероприятие/открытое место · ИЗ — помещение · ОТ — человек" },
+];
+
+// ══ BUILD EX1 ════════════════════════════════
+
+(function(){
+  const c=document.getElementById('ex1-container');
+  let ok=0,ans=0;
+  ex1Data.forEach((item,i)=>{
+    const d=document.createElement('div');
+    d.className='choice-item';
+    const sentHtml=item.sent.replace('___','<span style="border-bottom:2px solid var(--nd);display:inline-block;min-width:32px;text-align:center;">&nbsp;&nbsp;&nbsp;</span>');
+    d.innerHTML=`<div class="choice-sent">${sentHtml}</div>
+    <div class="choice-btns" id="e1b${i}">${item.options.map(o=>`<button class="choice-btn" onclick="a1(${i},'${o}')">${o.toUpperCase()}</button>`).join('')}</div>
+    <div class="feedback" id="e1f${i}"></div>`;
+    c.appendChild(d);
+  });
+  window.a1=function(i,ch){
+    const item=ex1Data[i];
+    document.querySelectorAll(`#e1b${i} .choice-btn`).forEach(b=>{
+      b.disabled=true;
+      if(b.textContent.toLowerCase()===item.blank.toLowerCase()) b.classList.add('correct');
+      else if(b.textContent.toLowerCase()===ch.toLowerCase()) b.classList.add('wrong');
+    });
+    const isOk=ch.toLowerCase()===item.blank.toLowerCase();
+    const fb=document.getElementById(`e1f${i}`);
+    fb.textContent=(isOk?'✓  ':'✗  Правильно: '+item.blank.toUpperCase()+' — ')+item.why;
+    fb.className='feedback '+(isOk?'ok':'err');
+    if(isOk) ok++;
+    ans++;
+    if(ans===ex1Data.length){
+      const s=document.getElementById('ex1-score');
+      s.textContent=`Результат: ${ok} / ${ex1Data.length}`; s.style.display='block';
+      document.getElementById('ex1-next').style.display='inline-flex';
+    }
+  };
+})();
+
+// ══ BUILD EX2 ════════════════════════════════
+
+(function(){
+  const c=document.getElementById('ex2-container');
+  ex2Data.forEach((item,i)=>{
+    const d=document.createElement('div');
+    d.className='end-item';
+    d.innerHTML=`<div class="end-sent">${item.before} <input type="text" class="end-input" id="e2i${i}" placeholder="?"> ${item.after}</div><div class="feedback" id="e2f${i}"></div>`;
+    c.appendChild(d);
+  });
+  document.getElementById('ex2-check').onclick=function(){
+    let ok=0;
+    ex2Data.forEach((item,i)=>{
+      const inp=document.getElementById(`e2i${i}`);
+      const fb=document.getElementById(`e2f${i}`);
+      const val=inp.value.trim().toLowerCase();
+      const isOk=val===item.answer.toLowerCase();
+      inp.className='end-input '+(isOk?'correct':'wrong');
+      fb.textContent=isOk?'✓  '+item.why:'✗  Ответ: '+item.answer.toUpperCase()+' — '+item.why;
+      fb.className='feedback '+(isOk?'ok':'err');
+      if(isOk) ok++;
+    });
+    const sc=document.getElementById('ex2-score');
+    sc.textContent=`Результат: ${ok} / ${ex2Data.length}`; sc.style.display='block';
+    document.getElementById('ex2-next').style.display='inline-flex';
+  };
+})();
+
+// ══ BUILD EX3 ════════════════════════════════
+
+(function(){
+  const c=document.getElementById('ex3-container');
+  ex3Data.forEach((item,i)=>{
+    const d=document.createElement('div');
+    d.className='end-item';
+    d.innerHTML=`<div class="end-sent" style="display:flex;flex-direction:column;gap:5px;">
+      <span style="font-size:12px;color:var(--mist);">${item.prompt}</span>
+      <span>Напиши: <input type="text" class="end-input" id="e3i${i}" placeholder="?" style="width:170px;"></span>
+    </div><div class="feedback" id="e3f${i}"></div>`;
+    c.appendChild(d);
+  });
+  document.getElementById('ex3-check').onclick=function(){
+    let ok=0;
+    ex3Data.forEach((item,i)=>{
+      const inp=document.getElementById(`e3i${i}`);
+      const fb=document.getElementById(`e3f${i}`);
+      const val=inp.value.trim().toLowerCase();
+      const isOk=val===item.answer.toLowerCase();
+      inp.className='end-input '+(isOk?'correct':'wrong');
+      fb.textContent=isOk?'✓  '+item.why:'✗  Ответ: '+item.answer+' — '+item.why;
+      fb.className='feedback '+(isOk?'ok':'err');
+      if(isOk) ok++;
+    });
+    const sc=document.getElementById('ex3-score');
+    sc.textContent=`Результат: ${ok} / ${ex3Data.length}`; sc.style.display='block';
+    document.getElementById('ex3-next').style.display='inline-flex';
+  };
+})();
+
+// ══ BUILD EX4 ════════════════════════════════
+
+(function(){
+  const c=document.getElementById('ex4-container');
+  window._p4=ex4Data.map(()=>[]);
+  ex4Data.forEach((item,i)=>{
+    const sh=[...item.words].sort(()=>Math.random()-.5);
+    const d=document.createElement('div');
+    d.className='end-item';
+    d.innerHTML=`<div style="font-size:12px;color:var(--mist);margin-bottom:8px;">${item.hint}</div>
+    <div style="min-height:36px;border-bottom:1.5px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;padding-bottom:8px;margin-bottom:10px;" id="a4_${i}"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;" id="c4_${i}">
+      ${sh.map((w,j)=>`<button style="font-family:var(--sans);font-size:14px;border:1.5px solid var(--border);background:var(--bg);padding:5px 11px;cursor:pointer;color:var(--nd);transition:opacity .15s;" id="chip_${i}_${j}" onclick="pc4(${i},${j},'${w.replace(/'/g,"\\'")}')">${w}</button>`).join('')}
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button style="font-family:var(--sans);font-size:13px;background:var(--nd);color:var(--warm);border:none;padding:8px 16px;cursor:pointer;" onclick="cc4(${i})">Проверить</button>
+      <button style="font-family:var(--sans);font-size:13px;background:none;color:var(--mist);border:1px solid var(--border);padding:8px 12px;cursor:pointer;" onclick="rc4(${i})">Сбросить</button>
+    </div>
+    <div style="font-size:12px;margin-top:8px;color:var(--mist);" id="f4_${i}"></div>`;
+    c.appendChild(d);
+  });
+  window.pc4=function(i,j,w){
+    const btn=document.getElementById(`chip_${i}_${j}`);
+    if(btn.dataset.used==='1') return;
+    btn.dataset.used='1'; btn.style.opacity='.3';
+    _p4[i].push({j,w});
+    const ans=document.getElementById(`a4_${i}`);
+    const sp=document.createElement('span');
+    sp.style.cssText='font-size:14px;background:var(--warm);border:1px solid var(--border);padding:4px 10px;cursor:pointer;color:var(--nd);';
+    sp.textContent=w;
+    sp.onclick=()=>{
+      sp.remove();
+      _p4[i]=_p4[i].filter(p=>p.j!==j);
+      const orig=document.getElementById(`chip_${i}_${j}`);
+      orig.dataset.used=''; orig.style.opacity='1';
+    };
+    ans.appendChild(sp);
+  };
+  window.cc4=function(i){
+    const placed=_p4[i].map(p=>p.w);
+    const ok=placed.join(' ')===ex4Data[i].answer.join(' ');
+    const fb=document.getElementById(`f4_${i}`);
+    fb.textContent=ok?'✓  Правильно!':'✗  Правильный порядок: '+ex4Data[i].answer.join(' ');
+    fb.style.color=ok?'#3A7A3A':'var(--terra)';
+  };
+  window.rc4=function(i){
+    _p4[i]=[];
+    document.getElementById(`a4_${i}`).innerHTML='';
+    document.querySelectorAll(`#c4_${i} button`).forEach(b=>{b.dataset.used='';b.style.opacity='1';});
+    document.getElementById(`f4_${i}`).textContent='';
+  };
+})();
+
+// ══ BUILD EX5 ════════════════════════════════
+
+(function(){
+  const c=document.getElementById('ex5-container');
+  let ok=0,ans=0;
+  ex5Data.forEach((item,i)=>{
+    const d=document.createElement('div');
+    d.className='choice-item';
+    const sentHtml=item.sent.replace('___','<span style="border-bottom:2px solid var(--nd);display:inline-block;min-width:32px;text-align:center;">&nbsp;&nbsp;&nbsp;</span>');
+    d.innerHTML=`<div class="choice-context">${item.context}</div>
+    <div class="choice-sent">${sentHtml}</div>
+    <div class="choice-btns" id="e5b${i}">${item.options.map(o=>`<button class="choice-btn" onclick="a5(${i},'${o}')">${o.toUpperCase()}</button>`).join('')}</div>
+    <div class="feedback" id="e5f${i}"></div>`;
+    c.appendChild(d);
+  });
+  window.a5=function(i,ch){
+    const item=ex5Data[i];
+    document.querySelectorAll(`#e5b${i} .choice-btn`).forEach(b=>{
+      b.disabled=true;
+      if(b.textContent.toLowerCase()===item.blank.toLowerCase()) b.classList.add('correct');
+      else if(b.textContent.toLowerCase()===ch.toLowerCase()) b.classList.add('wrong');
+    });
+    const isOk=ch.toLowerCase()===item.blank.toLowerCase();
+    const fb=document.getElementById(`e5f${i}`);
+    fb.textContent=isOk?'✓  '+item.why:'✗  Правильно: '+item.blank.toUpperCase()+' — '+item.why;
+    fb.className='feedback '+(isOk?'ok':'err');
+    if(isOk) ok++;
+    ans++;
+    if(ans===ex5Data.length){
+      const s=document.getElementById('ex5-score');
+      s.textContent=`Результат: ${ok} / ${ex5Data.length}`; s.style.display='block';
+      document.getElementById('ex5-next').style.display='inline-flex';
+    }
+  };
+})();
+
+// ══ BUILD EX6 ════════════════════════════════
+
+(function(){
+  const c=document.getElementById('ex6-container');
+  ex6Data.forEach((item,i)=>{
+    const d=document.createElement('div');
+    d.className='end-item';
+    d.innerHTML=`<div class="end-sent">${item.before}<input type="text" class="end-input" id="e6i${i}" placeholder="-?" style="width:60px;"> ${item.noun}</div>
+    <div class="feedback" id="e6f${i}"></div>`;
+    c.appendChild(d);
+  });
+  document.getElementById('ex6-check').onclick=function(){
+    let ok=0;
+    ex6Data.forEach((item,i)=>{
+      const inp=document.getElementById(`e6i${i}`);
+      const fb=document.getElementById(`e6f${i}`);
+      const val=inp.value.trim().toLowerCase();
+      const isOk=val===item.suffix.toLowerCase();
+      inp.className='end-input '+(isOk?'correct':'wrong');
+      fb.textContent=isOk?'✓  '+item.why:'✗  Окончание: «'+item.suffix+'» — '+item.why;
+      fb.className='feedback '+(isOk?'ok':'err');
+      if(isOk) ok++;
+    });
+    const sc=document.getElementById('ex6-score');
+    sc.textContent=`Результат: ${ok} / ${ex6Data.length}`; sc.style.display='block';
+    document.getElementById('ex6-next').style.display='inline-flex';
+  };
+})();
+
+// ══ BUILD EX7 ════════════════════════════════
+
+(function(){
+  const c=document.getElementById('ex7-container');
+  ex7Data.forEach((item,i)=>{
+    const d=document.createElement('div');
+    d.className='long-item';
+    d.innerHTML=`<div class="long-num">${i+1} / 20 &nbsp;·&nbsp; <span style="color:var(--terra);font-weight:600;">${item.hint}</span></div>
+    <div class="long-sent">${item.before} <input type="text" class="long-input" id="e7i${i}" placeholder="?"> ${item.after}</div>
+    <div class="feedback" id="e7f${i}"></div>`;
+    c.appendChild(d);
+  });
+  document.getElementById('ex7-check').onclick=function(){
+    let ok=0;
+    ex7Data.forEach((item,i)=>{
+      const inp=document.getElementById(`e7i${i}`);
+      const fb=document.getElementById(`e7f${i}`);
+      const val=inp.value.trim().toLowerCase();
+      const isOk=val===item.answer.toLowerCase();
+      inp.className='long-input '+(isOk?'correct':'wrong');
+      fb.textContent=isOk?'✓  '+item.why:'✗  Ответ: '+item.answer+' — '+item.why;
+      fb.className='feedback '+(isOk?'ok':'err');
+      if(isOk) ok++;
+    });
+    const sc=document.getElementById('ex7-score');
+    sc.textContent=`Результат: ${ok} / ${ex7Data.length}`; sc.style.display='block';
+    document.getElementById('ex7-next').style.display='inline-flex';
+  };
+})();
+
+// ══ FLASH CARDS ══════════════════════════════
+
+let flashIdx=0, flashScore={ok:0,bad:0};
+function renderFlash(){
+  const item=flashData[flashIdx];
+  document.getElementById('flash-progress').textContent=`Карточка ${flashIdx+1} / ${flashData.length}`;
+  document.getElementById('flash-context').textContent=item.context;
+  document.getElementById('flash-situation').textContent=item.situation;
+  document.getElementById('flash-task').textContent=item.task;
+  document.getElementById('flash-answer').style.display='none';
+  document.getElementById('flash-self').style.display='none';
+  document.getElementById('flash-reveal-btn').style.display='inline-flex';
+}
+function revealFlash(){
+  const item=flashData[flashIdx];
+  document.getElementById('flash-answer-text').textContent=item.answer;
+  document.getElementById('flash-answer-why').textContent=item.why;
+  document.getElementById('flash-answer').style.display='block';
+  document.getElementById('flash-self').style.display='flex';
+  document.getElementById('flash-reveal-btn').style.display='none';
+}
+function nextFlash(){
+  flashIdx++;
+  if(flashIdx>=flashData.length){ showDone(); } else { renderFlash(); }
+}
+function markFlash(good){
+  if(good) flashScore.ok++; else flashScore.bad++;
+  flashIdx++;
+  if(flashIdx>=flashData.length){ showDone(); } else { renderFlash(); }
+}
+function showDone(){
+  document.getElementById('flash-card').style.display='none';
+  document.getElementById('flash-done').style.display='block';
+  document.getElementById('flash-result').textContent=`${flashScore.ok} / ${flashData.length} правильно`;
+}
+function resetFlash(){
+  flashIdx=0; flashScore={ok:0,bad:0};
+  document.getElementById('flash-card').style.display='flex';
+  document.getElementById('flash-done').style.display='none';
+  renderFlash();
+}
+renderFlash();
+
+// ══ VOICE RECORDER ════════════════════════════
+
+let mediaRec=null, chunks=[], recBlob=null;
+async function startRec(){
+  try {
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const mimeType=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'audio/webm';
+    mediaRec=new MediaRecorder(stream,{mimeType});
+    chunks=[];
+    mediaRec.ondataavailable=e=>{ if(e.data.size>0) chunks.push(e.data); };
+    mediaRec.onstop=()=>{
+      recBlob=new Blob(chunks,{type:mimeType});
+      const url=URL.createObjectURL(recBlob);
+      const audio=document.getElementById('rec-playback');
+      audio.src=url; audio.style.display='block';
+      document.getElementById('rec-send').style.display='inline-block';
+      document.getElementById('rec-status').textContent='Запись готова. Прослушай — потом нажми «Отправить учителю».';
+    };
+    mediaRec.start();
+    document.getElementById('rec-start').style.display='none';
+    document.getElementById('rec-stop').style.display='inline-block';
+    document.getElementById('rec-send').style.display='none';
+    document.getElementById('rec-playback').style.display='none';
+    document.getElementById('rec-status').innerHTML='<span class="rec-dot"></span>Запись идёт...';
+  } catch(e){
+    document.getElementById('rec-status').textContent='Нет доступа к микрофону. Проверь настройки браузера.';
+  }
+}
+function stopRec(){
+  if(mediaRec&&mediaRec.state!=='inactive'){ mediaRec.stop(); mediaRec.stream.getTracks().forEach(t=>t.stop()); }
+  document.getElementById('rec-stop').style.display='none';
+  document.getElementById('rec-start').style.display='inline-block';
+  document.getElementById('rec-status').textContent='Обработка...';
+}
+async function sendRec(){
+  if(!recBlob){ document.getElementById('rec-status').textContent='Сначала запиши голос.'; return; }
+  const btn=document.getElementById('rec-send');
+  btn.textContent='Отправляю...'; btn.disabled=true;
+  const reader=new FileReader();
+  reader.readAsDataURL(recBlob);
+  reader.onloadend=async()=>{
+    const base64=reader.result;
+    const now=new Date().toLocaleString('ru-RU');
+    try {
+      await emailjs.send('service_78y5ixw','template_u7paac3',{
+        from_name:'Студент (тренажёр ИЗ/С/ОТ)',
+        message:`Запись упражнения 8. Дата: ${now}`,
+        audio_data: base64,
+        to_email:'hodchenkovamaria@gmail.com',
+      });
+      document.getElementById('rec-status').innerHTML='<span style="color:#3A7A3A;font-weight:600;">✓ Отправлено учителю!</span>';
+      btn.textContent='✓ Отправлено'; btn.style.background='var(--sage)';
+    } catch(err){
+      // fallback: download
+      document.getElementById('rec-status').textContent='Автоотправка не сработала. Скачиваю файл — отправь его в Telegram.';
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(recBlob);
+      a.download='russian-exercise.webm';
+      a.click();
+      btn.textContent='↓ Скачать ещё раз'; btn.disabled=false;
+      btn.onclick=()=>{ const a2=document.createElement('a'); a2.href=URL.createObjectURL(recBlob); a2.download='russian-exercise.webm'; a2.click(); };
+    }
+  };
+}
+
+// ══ ANSWER KEYS ══════════════════════════════
+
+(function(){
+  const k1=document.getElementById('key1-list');
+  ex1Data.forEach((d,i)=>{ k1.innerHTML+=`<li><span class="key-num">${i+1}.</span><span class="key-ans">${d.blank.toUpperCase()}</span><span class="key-why">— ${d.why}</span></li>`; });
+  const k2=document.getElementById('key2-list');
+  ex2Data.forEach((d,i)=>{ k2.innerHTML+=`<li><span class="key-num">${i+1}.</span><span class="key-ans">${d.answer.toUpperCase()}</span><span class="key-why">— ${d.why}</span></li>`; });
+  const k3=document.getElementById('key3-list');
+  ex3Data.forEach((d,i)=>{ k3.innerHTML+=`<li><span class="key-num">${i+1}.</span><span class="key-ans">${d.answer}</span><span class="key-why">— ${d.why}</span></li>`; });
+  const k4=document.getElementById('key4-list');
+  ex4Data.forEach((d,i)=>{ k4.innerHTML+=`<li><span class="key-num">${i+1}.</span><span class="key-ans">${d.answer.join(' ')}</span></li>`; });
+  const k5=document.getElementById('key5-list');
+  ex5Data.forEach((d,i)=>{ k5.innerHTML+=`<li><span class="key-num">${i+1}.</span><span class="key-ans">${d.blank.toUpperCase()}</span><span class="key-why">— ${d.why}</span></li>`; });
+  const k6=document.getElementById('key6-list');
+  ex6Data.forEach((d,i)=>{ k6.innerHTML+=`<li><span class="key-num">${i+1}.</span><span class="key-ans">${d.fullAnswer}</span><span class="key-why">— ${d.why}</span></li>`; });
+  const k7=document.getElementById('key7-list');
+  ex7Data.forEach((d,i)=>{ k7.innerHTML+=`<li><span class="key-num">${i+1}.</span><span class="key-ans">${d.answer}</span><span class="key-why">— ${d.why}</span></li>`; });
+})();
+</script>
+</body>
+</html>
